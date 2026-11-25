@@ -27,6 +27,18 @@ class UserService:
             )
         )
 
+    async def create_superuser(self, data: UserCreate) -> User:
+        if await self.repository.get_by_email(str(data.email)):
+            raise ConflictError("A user with this email already exists")
+        return await self.repository.add(
+            User(
+                email=str(data.email).lower(),
+                full_name=data.full_name,
+                hashed_password=hash_password(data.password),
+                role="admin",
+            )
+        )
+
     async def get(self, user_id: UUID) -> User | None:
         return await self.repository.get(user_id)
 
