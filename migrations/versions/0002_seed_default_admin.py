@@ -35,7 +35,9 @@ def upgrade() -> None:
             sa.column("is_active", sa.Boolean()),
             sa.column("created_at", sa.DateTime(timezone=True)),
             sa.column("updated_at", sa.DateTime(timezone=True)),
-        ).insert().values(
+        )
+        .insert()
+        .values(
             id=uuid4(),
             email=email,
             full_name=full_name,
