@@ -127,7 +127,8 @@ Configuration is loaded from environment variables and `.env`. Environment varia
 | `SECRET_KEY` | Key used to sign JWTs; use a strong secret | `replace-me` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token lifetime | `30` |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | Refresh-token lifetime | `7` |
-| `DATABASE_URL` | Async SQLAlchemy database URL | `postgresql+asyncpg://postgres:postgres@localhost:5432/app` |
+| `DATABASE_URL` | Async SQLAlchemy database URL for the application | `postgresql+asyncpg://postgres:postgres@localhost:5432/app` |
+| `TEST_DATABASE_URL` | Isolated async database URL used by pytest | `sqlite+aiosqlite:///:memory:` |
 | `ALLOWED_ORIGINS` | Comma-separated CORS origins | `http://localhost:3000,http://localhost:8000` |
 | `LOG_LEVEL` | Application log level | `INFO` |
 
@@ -139,6 +140,26 @@ For production:
 - Restrict `ALLOWED_ORIGINS` to trusted frontend origins.
 - Do not expose PostgreSQL publicly unless required.
 - Run migrations as an explicit deployment step before serving traffic.
+
+## Testing
+
+Tests use `TEST_DATABASE_URL`, which is independent from `DATABASE_URL`. By default, pytest uses
+an in-memory SQLite database and creates a fresh schema for each test. To run the same tests against
+a separate PostgreSQL database, set `TEST_DATABASE_URL` to that database's async URL, for example:
+
+```bash
+TEST_DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/app_test uv run pytest
+```
+
+On PowerShell:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres@localhost:5432/app_test"
+uv run pytest
+```
+
+Never point `TEST_DATABASE_URL` at the application database. The test fixtures reject a matching
+database identity and override the application's database dependency with an isolated test session.
 
 ## API overview
 
