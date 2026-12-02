@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
     database_url: str = ""
+    test_database_url: str = "sqlite+aiosqlite:///:memory:"
     allowed_origins: list[str] = ["http://localhost:3000"]
     log_level: str = "INFO"
     model_config = SettingsConfigDict(
